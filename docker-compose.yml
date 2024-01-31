@@ -1,13 +1,14 @@
 version: '3'
 
 services:
-    laravel.test:
+    sistema-online-files:
         build:
-            context: ./vendor/laravel/sail/runtimes/8.2
+            context: ./docker/8.2
             dockerfile: Dockerfile
             args:
                 WWWGROUP: '${WWWGROUP}'
         image: sail-8.2/app
+        container_name: sistema-online-files
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
@@ -20,11 +21,13 @@ services:
             IGNITION_LOCAL_SITES_PATH: '${PWD}'
         volumes:
             - '.:/var/www/html'
+        restart: always
         networks:
             - sail
         depends_on:
             - webserver
             - certbot
+
     webserver:
         image: nginx:latest
         ports:
@@ -41,7 +44,8 @@ services:
         image: certbot/certbot:latest
         volumes:
             - ./certbot/www/:/var/www/certbot/:rw
-            - ./certbot/conf/:/etc/letsencrypt/:rw     
+            - ./certbot/conf/:/etc/letsencrypt/:rw
+        restart: always
         networks:
             - sail
 networks:
