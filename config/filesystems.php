@@ -30,6 +30,11 @@ return [
 
     'disks' => [
 
+        'chats_files' => [
+            'driver' => 'local',
+            'root' => base_path() . '/public/external_files',
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),

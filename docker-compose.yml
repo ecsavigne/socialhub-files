@@ -1,25 +1,49 @@
+version: '3.7'
+
 services:
-    laravel.test:
-        build:
-            context: ./old-docker/8.2
-            dockerfile: Dockerfile
-            args:
-                WWWGROUP: '${WWWGROUP}'
-        image: sail-8.2/app
-        extra_hosts:
-            - 'host.docker.internal:host-gateway'
-        ports:
-            - '${APP_PORT:-80}:80'
-        environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
-            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
-            IGNITION_LOCAL_SITES_PATH: '${PWD}'
-        volumes:
-            - '.:/var/www/html'
-        networks:
-            - sail
+  php-fpm:
+    container_name: php-fpm
+    build:
+      context: ./docker/php-fpm
+      dockerfile: Dockerfile
+    volumes:
+      - .:/var/www/html:rw
+    restart: always
+    networks:
+      - socialhub-files
+  
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    volumes:
+      - .:/var/www/html:rw
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/nginx/default.conf:/etc/nginx/sites-available/default.conf
+      - ./docker/nginx/dhparam.pem:/etc/nginx/dhparam.pem
+      # - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt/
+    ports:
+      - "80:80"
+      - "443:443"
+    restart: always
+    depends_on:
+      - php-fpm
+    networks:
+      - socialhub-files
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot
+    volumes:
+        - ./certbot/www:/var/www/certbot/:rw
+        - ./certbot/conf:/etc/letsencrypt/:rw
+    restart: always
+    depends_on:
+      - nginx
+    # command: certonly --webroot --webroot-path /var/www/certbot --email josergm86@gmail.com --no-eff-email -d under1.socialhub.pro
+    networks:
+        - socialhub-files
+
 networks:
-    sail:
-        driver: bridge
+  socialhub-files:
