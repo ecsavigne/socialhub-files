@@ -8,6 +8,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - .:/var/www/html:rw
+      - ./docker/php-fpm/php.ini:/usr/local/etc/php/conf.d/custom.ini
     restart: always
     networks:
       - socialhub-files
