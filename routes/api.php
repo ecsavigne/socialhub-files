@@ -20,3 +20,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 
 Route::post('upload', [App\Http\Controllers\FileController::class, 'upload']);
+Route::get('availableStorage', [App\Http\Controllers\SystemController::class, 'availableStorage']);
