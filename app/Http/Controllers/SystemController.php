@@ -16,6 +16,7 @@ class SystemController extends Controller
       $a = str_replace("  ", "\t", $a);
       $a = explode("\t", $a);
       $availableStorage = str_replace("G", "", $a[4]);
+      // Log::debug("availableStorage: ", [$availableStorage]);
       return $availableStorage;
     }
 }
